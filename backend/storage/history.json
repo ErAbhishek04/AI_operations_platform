@@ -1,0 +1,35 @@
+[
+  {
+    "goal": "Why did complaints increase in Pune last month?",
+    "summary": "The platform will coordinate retrieval and execution for 'Why did complaints increase in Pune last month?'. The plan includes 4 steps that span document understanding, data access, and report generation.",
+    "agents": [
+      "planner",
+      "retrieval",
+      "reasoning",
+      "report",
+      "security"
+    ]
+  },
+  {
+    "goal": "Why",
+    "summary": "The platform will coordinate retrieval and execution for 'Why'. The plan includes 4 steps that span document understanding, data access, and report generation.",
+    "agents": [
+      "planner",
+      "retrieval",
+      "reasoning",
+      "report",
+      "security"
+    ]
+  },
+  {
+    "goal": "Why their is raining in the Pune",
+    "summary": "The platform will coordinate retrieval and execution for 'Why their is raining in the Pune'. The plan includes 4 steps that span document understanding, data access, and report generation.",
+    "agents": [
+      "planner",
+      "retrieval",
+      "reasoning",
+      "report",
+      "security"
+    ]
+  }
+]

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>EAOP Dashboard</title>
+    <style>
+      body { font-family: Arial, sans-serif; margin: 0; background: linear-gradient(135deg, #020617, #111827); color: #f8fafc; }
+      .shell { max-width: 1200px; margin: 0 auto; padding: 2rem; }
+      .card { background: rgba(15, 23, 42, 0.95); padding: 1.4rem; border-radius: 16px; margin-bottom: 1rem; border: 1px solid #334155; }
+      .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; }
+      button { padding: 0.8rem 1rem; border: none; border-radius: 10px; cursor: pointer; background: #38bdf8; color: #082f49; font-weight: bold; }
+      input { width: 100%; padding: 0.8rem; border-radius: 10px; border: 1px solid #475569; background: #0f172a; color: white; }
+      pre, .panel { white-space: pre-wrap; background: #020617; padding: 1rem; border-radius: 12px; margin-top: 1rem; }
+      .pill { display: inline-block; padding: 0.25rem 0.6rem; border-radius: 999px; background: #1d4ed8; font-size: 0.85rem; }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <div class="card">
+        <h1>Enterprise AI Operations Platform</h1>
+        <p>Coordinate plans, retrieve evidence, and generate operator-ready summaries from a single console.</p>
+        <input id="prompt" placeholder="e.g. Why did complaints increase in Pune last month?" />
+        <div style="margin-top: 1rem;"><button onclick="submitPrompt()">Run Operations Brief</button></div>
+      </div>
+      <div class="grid">
+        <div class="card"><strong>Workflow Status</strong><div id="workflowStatus" class="pill">Waiting</div></div>
+        <div class="card"><strong>Requests</strong><div id="requestCount">0</div></div>
+        <div class="card"><strong>Recent Topics</strong><div id="recentTopics">-</div></div>
+      </div>
+      <div class="card">
+        <div id="result" class="panel">Waiting for input...</div>
+      </div>
+    </div>
+    <script>
+      async function submitPrompt() {
+        const prompt = document.getElementById('prompt').value;
+        const result = document.getElementById('result');
+        const workflowStatus = document.getElementById('workflowStatus');
+        const requestCount = document.getElementById('requestCount');
+        const recentTopics = document.getElementById('recentTopics');
+        result.textContent = 'Loading...';
+        workflowStatus.textContent = 'Running';
+        const response = await fetch('http://localhost:8000/api/plan', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ prompt })
+        });
+        const data = await response.json();
+        workflowStatus.textContent = data.workflow.status;
+        requestCount.textContent = data.dashboard.total_requests;
+        recentTopics.textContent = data.dashboard.recent_topics.join(', ') || '-';
+        result.innerHTML = `
+<h3>Status</h3><p>${data.status}</p>
+<h3>Execution Plan</h3><ul>${data.plan.map((item) => `<li>${item}</li>`).join('')}</ul>
+<h3>Evidence</h3><ul>${data.evidence.map((item) => `<li><strong>${item.title}</strong> — ${item.content}</li>`).join('')}</ul>
+<h3>Security</h3><p>${data.security.message}</p>
+<h3>Execution History</h3><ul>${data.history.map((item) => `<li>${item.timestamp} — ${item.summary}</li>`).join('')}</ul>
+<h3>Report</h3><pre>${data.report}</pre>
+        `;
+      }
+    </script>
+  </body>
+</html>
